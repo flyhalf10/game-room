@@ -54,7 +54,7 @@
         push: "Push."
     };
 
-    // balance is saved in the browser (replaces balance.txt)
+    // balance is saved in the browser
     function loadBalance() {
         try {
             const saved = parseFloat(localStorage.getItem("bj_balance"));
@@ -96,7 +96,7 @@
     // drawing
     function cardElement(rank) {
         const card = document.createElement("div");
-        if (rank === 0) {            // 0 = dealer's hidden card
+        if (rank === 0) {
             card.className = "card back";
             return card;
         }

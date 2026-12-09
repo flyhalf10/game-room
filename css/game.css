@@ -134,3 +134,32 @@ body {
 .cell.p2 {
     background: #c0392b;
 }
+
+#result_number {
+    width: 90px;
+    height: 90px;
+    margin: 15px 0;
+    border: 3px solid white;
+    border-radius: 50%;
+    background: #f4f4f2;
+    color: #222;
+    font-size: 36px;
+    font-weight: bold;
+    line-height: 90px;
+    text-align: center;
+}
+
+#result_number.red {
+    background: #c0392b;
+    color: white;
+}
+
+#result_number.black {
+    background: #222;
+    color: white;
+}
+
+#result_number.green {
+    background: #1f3a2d;
+    color: white;
+}

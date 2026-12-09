@@ -73,7 +73,6 @@
         return board[0].every((cell) => cell !== 0);
     }
 
-    // would dropping a disc for "who" in this column win the game?
     function winsIfPlayed(col, who) {
         const r = lowestRow(col);
         if (r < 0) return false;
@@ -90,7 +89,6 @@
         for (const c of open) if (winsIfPlayed(c, 2)) return c;   // win now
         for (const c of open) if (winsIfPlayed(c, 1)) return c;   // block you
 
-        // skip columns where my disc would let you win on top of it
         const safe = open.filter((c) => {
             const r = lowestRow(c);
             board[r][c] = 2;
