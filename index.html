@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="css/blackjack_styles.css">
+    <title>Game Room</title>
+</head>
+
+<body>
+
+    <h1 id="main_heading">Seth's Game Room</h1>
+
+    <div class="content">
+
+        <form id="name_form">
+            <label for="name_input">What's your name?</label>
+            <input type="text" id="name_input" maxlength="20" required>
+            <button type="submit">Save</button>
+        </form>
+        <p id="greeting"></p>
+
+        <h2>Games</h2>
+        <table class="game_list">
+            <tr>
+                <td>Blackjack</td>
+                <td><a href="blackjack.html">Play</a></td>
+                <td><a href="blackjack_rules.html">Rules</a></td>
+            </tr>
+            <tr>
+                <td>Connect Four</td>
+                <td><a href="connect4.html">Play</a></td>
+                  <td><a href="connect4_rules.html">Rules</a></td>
+</tr>
+            </tr>
+            <tr class="empty">
+                <td>Roulette</td>
+                <td><a href="roulette.html">Play</a></td>
+                <td><a href="roulette_rules.html">Rules</a></td>
+            </tr>
+        </table>
+
+    </div>
+
+    <footer class="footer">
+        <p>Seth Shienbrood - CS1080 - 12/09/2026</p>
+    </footer>
+
+    <script>
+        const form = document.getElementById("name_form");
+        const input = document.getElementById("name_input");
+        const greeting = document.getElementById("greeting");
+
+        let name = "";
+        try { name = localStorage.getItem("player_name") || ""; } catch (e) {}
+
+        function showGreeting() {
+            greeting.textContent = name ? "Hi, " + name + "!" : "";
+        }
+
+        input.value = name;
+        showGreeting();
+
+        form.addEventListener("submit", (e) => {
+            e.preventDefault();
+            name = input.value.trim();
+            try { localStorage.setItem("player_name", name); } catch (e) {}
+            showGreeting();
+        });
+    </script>
+
+</body>
+
+</html>

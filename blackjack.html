@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <link rel="stylesheet" type="text/css" href="css/game.css">
+    <title>Play</title>
+</head>
+
+<body>
+<div class="navbar">
+    <a href="index.html">Go Back Home</a>
+</div>
+
+<div class="table">
+    <h1 id="welcome"></h1>
+    <div id="balance">Balance: --</div>
+
+    <h2>Dealer <span id="dealer_value"></span></h2>
+    <div id="dealer_cards" class="cards"></div>
+
+    <h2>You</h2>
+    <div id="player_hands"></div>
+
+    <div id="output">Loading...</div>
+
+    <div id="bet_controls">
+        <input type="number" id="bet_input" placeholder="Your bet..." min="1" step="any">
+        <button class="bet_button" id="bet_button">Place Bet</button>
+    </div>
+
+    <div id="action_controls">
+        <button class="bet_button" id="hit_button">Hit</button>
+        <button class="bet_button" id="stand_button">Stand</button>
+        <button class="bet_button" id="double_button">Double Down</button>
+        <button class="bet_button" id="split_button">Split</button>
+    </div>
+
+    <button class="bet_button" id="reset_button" hidden>Start over with $100</button>
+</div>
+
+<script src="Game.js"></script>
+<script>
+    const $ = (id) => document.getElementById(id);
+    let playerName = "";
+    try { playerName = localStorage.getItem("player_name") || ""; } catch (e) {}
+    $("welcome").textContent = playerName ? "Welcome, " + playerName + "!" : "Welcome to the table!";
+    const RANK_LABELS = { 1: "A", 11: "J", 12: "Q", 13: "K" };
+    const RESULT_TEXT = {
+        bust: "Bust. You lose.",
+        dealer_bust: "Dealer busts. You win!",
+        win: "You win!",
+        lose: "Dealer wins.",
+        push: "Push."
+    };
+
+    // balance is saved in the browser (replaces balance.txt)
+    function loadBalance() {
+        try {
+            const saved = parseFloat(localStorage.getItem("bj_balance"));
+            if (saved > 0) return saved;
+        } catch (e) {}
+        return 100;
+    }
+
+    function saveBalance(balance) {
+        try { localStorage.setItem("bj_balance", balance); } catch (e) {}
+    }
+
+    // game
+    let game = new Game(6, loadBalance());
+
+    function call(action, params) {
+        let err = "";
+        switch (action) {
+            case "bet":    err = game.startRound(params.bet); break;
+            case "hit":    err = game.hit(); break;
+            case "stand":  err = game.stand(); break;
+            case "double": err = game.doubleDown(); break;
+            case "split":  err = game.split(); break;
+            case "reset":  game = new Game(6, 100); break;
+        }
+        if (err) {
+            showMessage(err);
+            return;
+        }
+        const state = game.toState();
+        if (state.phase === "round_over" || action === "reset") saveBalance(state.balance);
+        render(state);
+    }
+
+    function showMessage(text) {
+        $("output").textContent = text;
+    }
+
+    // drawing
+    function cardElement(rank) {
+        const card = document.createElement("div");
+        if (rank === 0) {            // 0 = dealer's hidden card
+            card.className = "card back";
+            return card;
+        }
+        card.className = "card";
+        const label = document.createElement("span");
+        label.className = "card-number";
+        label.textContent = RANK_LABELS[rank] || rank;
+        card.appendChild(label);
+        return card;
+    }
+
+    function fillCards(container, ranks) {
+        container.replaceChildren(...ranks.map(cardElement));
+    }
+    // gathers correct game state and renders website to match
+    function render(state) {
+        const playing = state.phase === "player_turn";
+        const broke = state.phase === "round_over" && state.balance <= 0;
+
+        $("balance").textContent = "Balance: $" + state.balance.toFixed(2);
+
+        fillCards($("dealer_cards"), state.dealer.cards);
+        $("dealer_value").textContent =
+            state.dealer.value !== undefined ? "(" + state.dealer.value + ")" : "";
+
+        const handsDiv = $("player_hands");
+        handsDiv.replaceChildren();
+        state.hands.forEach((hand, i) => {
+            const box = document.createElement("div");
+            box.className = "hand" + (playing && i === state.activeHand ? " active" : "");
+
+            let info = "Hand " + (i + 1) + " | value " + hand.value +
+                " | bet $" + hand.bet.toFixed(2);
+            if (state.results[i]) info += " | " + RESULT_TEXT[state.results[i]];
+
+            const title = document.createElement("div");
+            title.className = "hand_info";
+            title.textContent = info;
+
+            const cards = document.createElement("div");
+            cards.className = "cards";
+            fillCards(cards, hand.cards);
+
+            box.append(title, cards);
+            handsDiv.appendChild(box);
+        });
+
+        if (state.phase === "betting") {
+            showMessage("How much would you like to bet?");
+        } else if (playing) {
+            showMessage("Your move on Hand " + (state.activeHand + 1) + ".");
+        } else if (broke) {
+            showMessage("Balance 0, reseting balance.");
+        } else {
+            const sign = state.net > 0 ? "+" : state.net < 0 ? "-" : "";
+            showMessage("Round over. Net: " + sign + "$" + Math.abs(state.net).toFixed(2) +
+                ". Place a bet to play again.");
+        }
+
+        $("bet_input").disabled = playing || broke;
+        $("bet_button").disabled = playing || broke;
+        $("hit_button").disabled = !state.moves.hit;
+        $("stand_button").disabled = !state.moves.stand;
+        $("double_button").disabled = !state.moves.double;
+        $("split_button").disabled = !state.moves.split;
+        $("reset_button").hidden = !broke;
+    }
+
+    // buttons
+    function placeBet() {
+        const bet = parseFloat($("bet_input").value);
+        if (!(bet > 0)) {
+            showMessage("Enter a bet greater than 0.");
+            return;
+        }
+        call("bet", { bet: bet });
+    }
+
+    $("bet_button").addEventListener("click", placeBet);
+    $("bet_input").addEventListener("keydown", (e) => { if (e.key === "Enter") placeBet(); });
+    $("hit_button").addEventListener("click", () => call("hit"));
+    $("stand_button").addEventListener("click", () => call("stand"));
+    $("double_button").addEventListener("click", () => call("double"));
+    $("split_button").addEventListener("click", () => call("split"));
+    $("reset_button").addEventListener("click", () => call("reset"));
+
+    render(game.toState());
+</script>
+</body>
+
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="css/blackjack_styles.css">
+    <title>Blackjack Rules</title>
+</head>
+
+<body>
+
+    <h1 id="main_heading">Blackjack Rules</h1>
+
+    <div class="navbar">
+        <a href="index.html">Home</a>
+        <a href="game.html">Play Blackjack</a>
+    </div>
+
+    <div class="img_flex">
+        <table class="rules-table">
+            <thead>
+                <tr>
+                    <th>Blackjack</th>
+                    <th>Quick Reference Rules</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr>
+                    <td>The Goal</td>
+                    <td>
+                        Beat the dealer by getting a hand value closer to 21 than theirs.
+                        Exceeding 21 is a "bust" and results in an automatic loss.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>Card Values</td>
+                    <td>
+                        2 through 10: Face value (worth their exact number).
+                        Face Cards (J, Q, K): Worth 10 points each.
+                        Ace: Worth 1 or 11 points (whichever benefits your hand more).
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>Gameplay</td>
+                    <td>
+                        Players place their wagers before cards are dealt.
+                        Players receive 2 face-up cards. Dealer gets 1 face-up and 1 face-down.
+                        A "Natural Blackjack" (Ace + 10-value card on the first two cards)
+                        wins immediately unless the dealer also has blackjack.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>Player Options</td>
+                    <td>
+                        Hit: Take another card to improve your hand total.
+                        Stand: Keep your current total and end your turn.
+                        Double Down: Double your original bet in exchange for exactly one card.
+                        Split: Separate two equal-value cards into two individual hands
+                        by placing a matching second wager.
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>Dealer Rules</td>
+                    <td>
+                        The dealer must hit until their cards total 17 or higher.
+                        Once they reach 17+, the dealer must stand.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>Basic Strategy</h2>
+        <img src="images/basic_strategy.jpg" alt="Blackjack basic strategy chart">
+    </div>
+
+    <footer class="footer">
+        <p>Seth Shienbrood - CS1080 - 12/09/2026</p>
+    </footer>
+
+</body>
+
+</html>

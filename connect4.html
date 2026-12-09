@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="css/game.css">
+    <title>Connect Four</title>
+</head>
+
+<body>
+<div class="navbar">
+    <a href="index.html">Go Back Home</a>
+</div>
+
+<div class="table">
+    <h1 id="welcome"></h1>
+
+    <div id="output" aria-live="polite"></div>
+    <div id="board"></div>
+
+    <div id="action_controls">
+        <button class="bet_button" id="new_button">New Game</button>
+    </div>
+</div>
+
+<script>
+    const $ = (id) => document.getElementById(id);
+    const ROWS = 6, COLS = 7;
+
+    let playerName = "";
+    try { playerName = localStorage.getItem("player_name") || ""; } catch (e) {}
+    $("welcome").textContent = playerName ? "Welcome, " + playerName + "!" : "Welcome to the table!";
+
+    // board[row][col]: 0 = empty, 1 = you, 2 = computer (row 0 is the top)
+    let board, over, message;
+
+    function newGame() {
+        board = [];
+        for (let r = 0; r < ROWS; r++) board.push(new Array(COLS).fill(0));
+        over = false;
+        message = "Your move. Click a column to drop a disc.";
+        render();
+    }
+
+    // lowest empty row in a column, or -1 if the column is full
+    function lowestRow(col) {
+        for (let r = ROWS - 1; r >= 0; r--) {
+            if (board[r][col] === 0) return r;
+        }
+        return -1;
+    }
+
+    function hasWon(who) {
+        const directions = [[0, 1], [1, 0], [1, 1], [1, -1]];
+        for (let r = 0; r < ROWS; r++) {
+            for (let c = 0; c < COLS; c++) {
+                for (const [dr, dc] of directions) {
+                    let count = 0;
+                    for (let i = 0; i < 4; i++) {
+                        const rr = r + dr * i, cc = c + dc * i;
+                        if (rr < 0 || rr >= ROWS || cc < 0 || cc >= COLS) break;
+                        if (board[rr][cc] === who) count++;
+                    }
+                    if (count === 4) return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    function isFull() {
+        return board[0].every((cell) => cell !== 0);
+    }
+
+    // would dropping a disc for "who" in this column win the game?
+    function winsIfPlayed(col, who) {
+        const r = lowestRow(col);
+        if (r < 0) return false;
+        board[r][col] = who;
+        const won = hasWon(who);
+        board[r][col] = 0;
+        return won;
+    }
+
+    function chooseColumn() {
+        const open = [];
+        for (let c = 0; c < COLS; c++) if (lowestRow(c) >= 0) open.push(c);
+
+        for (const c of open) if (winsIfPlayed(c, 2)) return c;   // win now
+        for (const c of open) if (winsIfPlayed(c, 1)) return c;   // block you
+
+        // skip columns where my disc would let you win on top of it
+        const safe = open.filter((c) => {
+            const r = lowestRow(c);
+            board[r][c] = 2;
+            const bad = winsIfPlayed(c, 1);
+            board[r][c] = 0;
+            return !bad;
+        });
+        const pool = safe.length > 0 ? safe : open;
+
+        // prefer the middle columns
+        const closest = Math.min(...pool.map((c) => Math.abs(c - 3)));
+        const best = pool.filter((c) => Math.abs(c - 3) === closest);
+        return best[Math.floor(Math.random() * best.length)];
+    }
+
+    // returns true if the game just ended
+    function checkEnd() {
+        if (hasWon(1)) message = "You win!";
+        else if (hasWon(2)) message = "The computer wins.";
+        else if (isFull()) message = "It's a draw.";
+        else return false;
+        over = true;
+        return true;
+    }
+
+    function play(col) {
+        if (over) return;
+        const r = lowestRow(col);
+        if (r < 0) {
+            message = "That column is full.";
+            render();
+            return;
+        }
+        board[r][col] = 1;
+
+        if (!checkEnd()) {
+            const c = chooseColumn();
+            board[lowestRow(c)][c] = 2;
+            if (!checkEnd()) message = "Your move.";
+        }
+        render();
+    }
+
+    function render() {
+        const cells = [];
+        for (let r = 0; r < ROWS; r++) {
+            for (let c = 0; c < COLS; c++) {
+                const cell = document.createElement("div");
+                cell.className = "cell" + (board[r][c] ? " p" + board[r][c] : "");
+                cell.dataset.col = c;
+                cells.push(cell);
+            }
+        }
+        $("board").replaceChildren(...cells);
+        $("output").textContent = message;
+    }
+
+    $("board").addEventListener("click", (e) => {
+        if (e.target.dataset.col !== undefined) play(Number(e.target.dataset.col));
+    });
+    $("new_button").addEventListener("click", newGame);
+
+    newGame();
+</script>
+</body>
+
+</html>
